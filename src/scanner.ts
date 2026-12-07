@@ -53,7 +53,7 @@ export interface ScanOptions {
   standards?: string[];
   /** Include axe-core best-practice rules in addition to WCAG 2.2 AA. */
   bestPractices?: boolean;
-  /** Run EuroA11y modular custom rules (single-h1, focus-outline, viewport-zoom). Default: true. */
+  /** Run EuroA11y modular custom rules (headings, focus outlines, viewport zoom, skip links). Default: true. */
   customRules?: boolean;
   /** Minimum impact level that triggers a failing exit status. Default: `"minor"`. */
   failOn?: Impact;

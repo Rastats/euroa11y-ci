@@ -50,17 +50,27 @@ export const CUSTOM_RULES: readonly CustomRuleMetadata[] = [
       "Flags interactive controls whose CSS suppresses focus outlines (outline-style: none or outline-width: 0px) without adding a compensating box-shadow or border change.",
     helpUrl: "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
   },
+  {
+    id: "euroa11y-skip-link-valid",
+    impact: "serious",
+    wcag: ["2.4.1"],
+    help: "Skip links must point to an existing, focusable target",
+    description:
+      "Checks likely skip links before other keyboard controls for a same-page target that can receive focus.",
+    helpUrl: "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
+  },
 ];
 
 interface EvalOutput {
   singleH1: { hits: CustomRuleRawHit[]; total: number };
   viewportZoom: { hits: CustomRuleRawHit[]; total: number };
   focusOutline: { hits: CustomRuleRawHit[]; total: number };
+  skipLink: { hits: CustomRuleRawHit[]; total: number };
 }
 
 /**
  * Runs EuroA11y modular custom rules inside the active page alongside axe-core.
- * Strictly bounded (<= 60 interactive controls sampled for focus checks) to keep scans sub-second.
+ * Each rule that probes focus samples at most 60 controls or candidate links.
  */
 export async function runCustomRules(page: Page, maxNodesPerRule = 10): Promise<CustomRuleResult[]> {
   const raw = await page.evaluate((limit: number): EvalOutput => {
@@ -193,6 +203,56 @@ export async function runCustomRules(page: Page, maxNodesPerRule = 10): Promise<
         }
       }
     }
+    // 4. euroa11y-skip-link-valid
+    const skipHits: CustomRuleRawHit[] = [];
+    let skipTotal = 0;
+    const pageUrl = new URL(document.URL);
+    pageUrl.hash = "";
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(
+      "a[href], button, input, select, textarea, summary, [tabindex]",
+    )).slice(0, 60);
+    for (const control of controls) {
+      if (
+        control.tabIndex < 0 || control.matches(":disabled") ||
+        control.closest("[inert]") || control.getClientRects().length === 0 ||
+        window.getComputedStyle(control).visibility !== "visible"
+      ) continue;
+      if (!(control instanceof HTMLAnchorElement)) break;
+
+      const href = control.getAttribute("href") ?? "";
+      const hint = [control.id, control.className, control.getAttribute("aria-label"), control.textContent].join(" ");
+      if (!href.startsWith("#") || !/\b(?:skip|bypass)\b/i.test(hint.replaceAll("_", "-"))) break;
+
+      let id = href.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // An ID may contain a literal percent sign.
+      }
+      const linkUrl = new URL(control.href);
+      linkUrl.hash = "";
+      const target = id && linkUrl.href === pageUrl.href ? document.getElementById(id) : null;
+      let fix: string | undefined;
+      if (!target) {
+        fix = "Point this skip link to an existing element ID.";
+      } else {
+        try {
+          target.focus({ preventScroll: true });
+        } catch {
+          // Treat targets that cannot receive focus as unfocusable.
+        }
+        if (document.activeElement !== target) {
+          fix = 'Make the skip-link target focusable, for example with tabindex="-1" on a visible <main>.';
+        }
+      }
+      if (fix) {
+        skipTotal += 1;
+        if (skipHits.length < limit) {
+          skipHits.push({ selector: selectorFor(control), html: clip(control.outerHTML, 180), fix });
+        }
+      }
+    }
+
     if (previouslyFocused) {
       try {
         previouslyFocused.focus({ preventScroll: true });
@@ -207,6 +267,7 @@ export async function runCustomRules(page: Page, maxNodesPerRule = 10): Promise<
       singleH1: { hits: singleH1Hits, total: singleH1Total },
       viewportZoom: { hits: viewportHits, total: viewportTotal },
       focusOutline: { hits: focusHits, total: focusTotal },
+      skipLink: { hits: skipHits, total: skipTotal },
     };
   }, maxNodesPerRule);
 
@@ -214,6 +275,7 @@ export async function runCustomRules(page: Page, maxNodesPerRule = 10): Promise<
     [CUSTOM_RULES[0]!, raw.singleH1],
     [CUSTOM_RULES[1]!, raw.viewportZoom],
     [CUSTOM_RULES[2]!, raw.focusOutline],
+    [CUSTOM_RULES[3]!, raw.skipLink],
   ];
 
   return mapped

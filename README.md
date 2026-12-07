@@ -7,7 +7,7 @@ The European Accessibility Act has applied to covered consumer services across E
 ## Key Features
 
 - **Local static scanning**: serves any built folder such as `dist` or `_site` on loopback and discovers routes automatically.
-- **Automated accessibility engine**: runs `axe-core` for Web Content Accessibility Guidelines 2.2 Level AA plus custom checks for headings, focus rings, and viewport zoom.
+- **Automated accessibility engine**: runs `axe-core` for Web Content Accessibility Guidelines 2.2 Level AA plus custom checks for headings, focus rings, viewport zoom, and skip-link targets.
 - **European standards mapping**: links each finding to European Standard 301 549, French RGAA 4.1.2, and German BITV 2.0 via modular packs in [`standards/`](standards/).
 - **Regression baseline ratchet**: adopt checks on legacy sites today so pipelines pass on existing debt and fail only on new regressions.
 - **GitHub Security and Pull Requests**: writes standard security reports for code scanning and posts a single self-updating summary comment on pull requests.

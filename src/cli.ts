@@ -28,7 +28,7 @@ Scan options:
   --mobile                  Also scan mobile viewport (390x844) alongside desktop (1280x800)
   --mobile-only             Scan mobile viewport (390x844) only
   --best-practices          Include axe-core best-practice rules
-  --no-custom-rules         Disable EuroA11y custom WCAG 2.2 checks (single-h1, focus-outline, viewport-zoom)
+  --no-custom-rules         Disable EuroA11y custom WCAG 2.2 checks (headings, focus outlines, viewport zoom, skip links)
   --fail-on <impact>        Minimum severity to fail: critical | serious | moderate | minor (default: minor)
   --baseline <file>         Fail only on new regressions not present in baseline JSON
   --update-baseline <file>  Write current findings as a baseline file (exits 0)
