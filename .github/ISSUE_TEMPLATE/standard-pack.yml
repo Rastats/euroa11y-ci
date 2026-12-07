@@ -1,0 +1,31 @@
+name: Add a European / National Standard Pack
+description: Propose or claim a new JSON mapping pack in standards/ (e.g. Italy AgID, Spain UNE, Netherlands Digitoegankelijk)
+title: "[Standard Pack] <Country / Standard Name>"
+labels: ["good first issue", "standards", "help wanted"]
+body:
+  - type: input
+    id: standard_id
+    attributes:
+      label: Standard Pack ID
+      placeholder: e.g. it-agid, es-une-en301549, nl-digitoegankelijk
+    validations:
+      required: true
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Jurisdiction (ISO 2-letter code)
+      placeholder: e.g. IT, ES, NL, GB, SE, PL
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Primary official source URL
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Scope notes & WCAG base version (2.0 / 2.1 / 2.2)
+      placeholder: Describe any national criteria that extend or differ from EN 301 549.

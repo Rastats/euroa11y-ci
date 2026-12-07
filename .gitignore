@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.sarif
+*.sarif.json
+coverage/
+.env
+.DS_Store
+Thumbs.db

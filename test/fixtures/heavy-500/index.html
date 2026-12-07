@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hostile Heavy 500+ Violations Fixture</title>
+    <style>
+      body { background: #ffffff; color: #cccccc; font-family: sans-serif; }
+    </style>
+  </head>
+  <body>
+    <main id="host">
+      <h1>Heavy Page Stress Test</h1>
+    </main>
+    <script>
+      const host = document.getElementById("host");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 520; i += 1) {
+        const div = document.createElement("div");
+        const img = document.createElement("img");
+        img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        img.width = 12;
+        img.height = 12;
+        const p = document.createElement("p");
+        p.textContent = "Very long low-contrast item " + i + " — ".repeat(6);
+        div.appendChild(img);
+        div.appendChild(p);
+        frag.appendChild(div);
+      }
+      host.appendChild(frag);
+    </script>
+  </body>
+</html>

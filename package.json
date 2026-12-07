@@ -1,0 +1,70 @@
+{
+  "name": "euroa11y-ci",
+  "version": "0.1.0",
+  "description": "Zero-SaaS WCAG 2.2 AA & European Accessibility Act (EN 301 549, RGAA, BITV) CI gate, GitHub Action, regression baseline ratchet, and SARIF reporter.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Antoine Olivier (Rastats) <contact@euroa11y.com>",
+  "homepage": "https://github.com/Rastats/euroa11y-ci#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rastats/euroa11y-ci.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rastats/euroa11y-ci/issues"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "wcag22",
+    "eaa",
+    "european-accessibility-act",
+    "en-301-549",
+    "rgaa",
+    "bitv",
+    "axe-core",
+    "sarif",
+    "github-action",
+    "ci",
+    "baseline"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "euroa11y-ci": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "standards",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
+    "test:unit": "node --test \"test/unit/**/*.test.ts\"",
+    "test:integration": "node --test \"test/integration/**/*.test.ts\"",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run build && npm test",
+    "validate:standards": "node dist/validate-standards.js"
+  },
+  "dependencies": {
+    "axe-core": "4.13.0",
+    "playwright-core": "1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "typescript": "7.0.2"
+  }
+}
