@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Broken skip links</title></head>
+  <body>
+    <a id="skip-missing" href="#missing">Skip to main content</a>
+    <a class="skip-link" href="#hidden-content">Skip to product details</a>
+    <nav aria-label="Primary"><a href="/">Home</a></nav>
+    <main>
+      <h1>Products</h1>
+      <div hidden><h2 id="hidden-content" tabindex="-1">Product details</h2></div>
+      <p><a href="#another-missing-id">Ordinary page link</a></p>
+    </main>
+  </body>
+</html>

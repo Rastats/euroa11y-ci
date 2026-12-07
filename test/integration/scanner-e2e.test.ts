@@ -20,6 +20,19 @@ test("E2E clean fixture passes with 0 violations on desktop and mobile", async (
   assert.equal(report.summary.totalViolatingNodes, 0);
 });
 
+test("E2E skip-link rule checks missing and unfocusable targets without flagging ordinary anchors", async () => {
+  const report = await runScan({ dir: "test/fixtures/skip-links", standards: ["en-301-549"] });
+  const ruleId = "euroa11y-skip-link-valid";
+  const matches = report.pages.flatMap((page) => page.findings.filter((finding) => finding.ruleId === ruleId));
+  assert.equal(matches.length, 1);
+  const finding = matches[0]!;
+  assert.match(finding.route, /broken/);
+  assert.deepEqual(finding.wcag, ["2.4.1"]);
+  assert.equal(finding.totalElements, 2);
+  assert.match(finding.nodes[0]?.fix ?? "", /existing.*ID/i);
+  assert.match(finding.nodes[1]?.fix ?? "", /focusable/i);
+});
+
 test("E2E broken-shop catches axe + custom rules, maps EN 301 549 / RGAA / BITV, and ratchets baseline", async () => {
   const report = await runScan({
     dir: "test/fixtures/broken-shop",
