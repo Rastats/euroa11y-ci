@@ -46,6 +46,32 @@ jobs:
           sarif_file: euroa11y.sarif
 ```
 
+## Framework workflows
+
+Copy one of these examples to `.github/workflows/accessibility.yml` in the
+site repository. Each assumes an npm lockfile, a `build` script and a static
+HTML export. Adjust `dir` if you changed the framework's output directory.
+
+| Framework | Build output | Workflow |
+| --- | --- | --- |
+| Astro | `dist` | [astro.yml](examples/astro.yml) |
+| Next.js (set `output: 'export'` in the Next config) | `out` | [nextjs.yml](examples/nextjs.yml) |
+| Vite | `dist` | [vite.yml](examples/vite.yml) |
+| Eleventy | `_site` | [eleventy.yml](examples/eleventy.yml) |
+
+First build a reviewed version of the site. From the project root, run the
+following once (replace `dist` with the directory above), inspect the baseline
+and commit it alongside the workflow:
+
+```sh
+npx euroa11y-ci scan --dir dist --update-baseline .euroa11y-baseline.json
+```
+
+The workflows **compare** with the committed baseline rather than updating it.
+A new regression fails the job but the upload step still runs if the scan
+reported a SARIF file. If code scanning isn't available, remove the upload
+step and the `security-events` permission. The comparison still runs.
+
 ## Quickstart — Command Line
 
 ```bash

@@ -1,0 +1,31 @@
+name: Accessibility (Vite)
+on: [pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Check for accessibility regressions
+        id: scan
+        uses: Rastats/euroa11y-ci@v1
+        with:
+          dir: dist
+          baseline: .euroa11y-baseline.json
+          sarif-file: euroa11y.sarif
+      - name: Upload SARIF even on regressions
+        if: ${{ !cancelled() && steps.scan.outputs.sarif-file != '' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif-file }}
